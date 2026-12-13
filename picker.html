@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" href="Logo NGS transparent.png" type="image/png">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Team PickerWheel - Spin & Group!</title>
+  <meta name="description" content="A beautiful picker wheel to help you make decisions or pick random teams." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  
+  <!-- REPLACED html2canvas with html-to-image to FIX Khmer font shaping issues -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js"></script>
+  
+  <style>
+    /* Add slight transition for inputs */
+    .custom-team-input:focus {
+      border-color: #ec4899 !important;
+      box-shadow: 0 0 0 2px rgba(236, 72, 153, 0.2);
+    }
+    
+    /* Styling for the close X button */
+    .btn-close-x {
+      position: absolute;
+      top: 12px;
+      right: 15px;
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: #94a3b8;
+      transition: color 0.2s;
+      line-height: 1;
+      padding: 0;
+      z-index: 10;
+    }
+    .btn-close-x:hover {
+      color: #ef4444;
+    }
+
+    /* FIX: Scroll and Layout issues for large amounts of teams */
+    #resultOverlay {
+      align-items: flex-start !important; /* Prevents top of the card from being cut off */
+      padding: 40px 20px !important;
+      overflow-y: auto !important; /* Allows scrolling when content is tall */
+      box-sizing: border-box;
+    }
+    .result-card {
+      margin: auto !important; /* Keeps it centered vertically unless it exceeds screen height */
+      max-width: 950px !important; /* Wider width to comfortably fit large grids */
+      width: 100% !important;
+    }
+    #teamGrid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 15px;
+      width: 100%;
+    }
+
+    /* === BACK TO MENU BUTTON STYLES === */
+    .back-to-menu {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      background: rgba(255, 255, 255, 0.9);
+      color: #334155;
+      padding: 10px 16px;
+      border-radius: 9999px;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      transition: all 0.2s ease;
+      z-index: 100;
+      border: 1px solid #e2e8f0;
+      backdrop-filter: blur(8px);
+    }
+    .back-to-menu:hover {
+      background: #ffffff;
+      transform: translateX(-3px);
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+      color: #ec4899;
+    }
+    @media (max-width: 600px) {
+      .back-to-menu {
+        top: 15px;
+        left: 15px;
+        padding: 8px 14px;
+        font-size: 0.85rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Back to Menu Button -->
+  <a href="index.html" class="back-to-menu" style="font-family: forp1, sans-serif;">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px;">
+      <line x1="19" y1="12" x2="5" y2="12"></line>
+      <polyline points="12 19 5 12 12 5"></polyline>
+    </svg>
+    ត្រឡប់ទៅម៉ឺនុយ
+  </a>
+
+  <div class="bg-decoration">
+    <div class="bg-blob bg-blob-1"></div>
+    <div class="bg-blob bg-blob-2"></div>
+    <div class="bg-blob bg-blob-3"></div>
+  </div>
+
+  <button class="exit-fullscreen" id="exitFs">✕ Exit Full Screen</button>
+
+  <div class="container" id="mainContainer">
+    <header>
+      <!-- School Branding Section -->
+      <div style="display: flex; align-items: center; justify-content: center; gap: 15px; margin-bottom: 20px;">
+        <!-- Change the src link below to your school's logo link -->
+        <img src="KHPlogo.jpg" alt="School Logo" style="width: 70px; height: 70px; border-radius: 50%; object-fit: cover; box-shadow: 0 4px 8px rgba(0,0,0,0.1); border: 2px solid white;" />
+        <div style="text-align: left;">
+          <h2 style="margin: 0; font-family: Header; font-size: 1.4rem;">សាលារៀនជំនាន់ថ្មី វិទ្យាល័យគោកព្រីង</h2>
+          <p style="margin: 0; font-family: forp1; font-size: 0.9rem; opacity: 0.8;">ភូមិស្វាយព្រហួត ឃុំគោកព្រីង ស្រុកស្វាយជ្រំ ខេត្តស្វាយរៀង</p>
+        </div>
+      </div>
+
+      <h1 style="font-family: Header;">បង្វិលឈ្មោះ</h1>
+      <p style="font-family: forp1;">បង្វិលដើម្បីស្វែងរកអ្នកឈ្នះឬអ្នកដែលនឹងត្រូវបានជ្រើសរើស</p>
+    </header>
+
+    <div class="mode-selector">
+      <button class="mode-btn active" id="singleModeBtn" style="font-family: Spiner;">ជាបុគ្គល</button>
+      <button class="mode-btn" id="groupModeBtn" style="font-family: Spiner;">ជាក្រុម</button>
+    </div>
+
+    <div class="main-content">
+      <div class="wheel-section">
+        <div class="wheel-container">
+          <div class="pointer"></div>
+          <div class="wheel-glow"></div>
+          <div class="outer-ring"></div>
+
+          <div class="wheel" id="wheel">
+            <svg viewBox="0 0 100 100" id="wheelSvg">
+              <circle cx="50" cy="50" r="50" fill="#2d3748"></circle>
+            </svg>
+          </div>
+
+          <button class="spin-btn" id="spinBtn" style="font-family: forSpin;">បង្វិល</button>
+        </div>
+      </div>
+
+      <div class="items-panel">
+        <div class="panel-header">
+          <h2 style="font-family: ItemPicker;">រៀបចំសម្រាប់បង្វិល</h2>
+
+          <!-- NEW ADVANCED GROUP CONFIGURATION -->
+          <div class="group-config" id="groupConfig" style="display: none; background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0; margin-top: 10px; margin-bottom: 15px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+              <label style="font-family: forp1; font-size: 0.95rem; color: #334155;">ចំនួនក្រុម </label>
+              <input type="number" id="numGroupsInput" class="team-num-input" value="2" min="1" max="50" style="width: 60px; padding: 6px; text-align: center; border: 1px solid #cbd5e1; border-radius: 6px; font-family: Inter; outline: none;"/>
+            </div>
+            
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+              <label style="font-family: forp1; font-size: 0.95rem; color: #334155;">សមាជិកអតិបរមា </label>
+              <!-- Pre-filled this logically based on the initial 8 items and 2 groups -->
+              <input type="number" id="maxPeopleInput" class="team-num-input" value="4" min="1" max="100" style="width: 60px; padding: 6px; text-align: center; border: 1px solid #cbd5e1; border-radius: 6px; font-family: Inter; outline: none;"/>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+              <label style="font-family: forp1; font-size: 0.95rem; color: #334155;">ជ្រើសរើសតំណាងក្រុម?</label>
+              <input type="checkbox" id="pickRepCheckbox" style="width: 18px; height: 18px; accent-color: #ec4899; cursor: pointer;"/>
+            </div>
+
+            <button id="setTeamNamesBtn" style="font-family: forp1; width: 100%; padding: 10px 14px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; cursor: pointer; font-size: 0.9rem; color: #334155; font-weight: bold; transition: all 0.2s; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">✏️ កំណត់ឈ្មោះក្រុម</button>
+          </div>
+
+          <div class="panel-controls">
+            <button class="control-btn" id="hideToggle">
+              <span id="hideIcon">👁️</span> <span id="hideText" style="font-family: lables;">លាក់ជម្រើស</span>
+            </button>
+            <button class="control-btn" id="fsToggle"><span>⛶</span > <p style="font-family: lables;">អេក្រង់ពេញ</p></button>
+            <button class="control-btn danger" id="clearBtn"><span>🗑️</span> <p style="font-family: lables;">លុបទាំងអស់</p></button>
+          </div>
+        </div>
+
+        <div class="add-form">
+          <div class="input-row">
+            <textarea class="add-input" id="addInput" placeholder="Enter names (separate by lines)..." rows="1"></textarea>
+            <button class="add-btn" id="addBtn" style="font-family: lables;">បន្ថែមចូល</button>
+          </div>
+        </div>
+
+        <div class="items-list" id="itemsList"></div>
+        <div class="items-count" id="itemsCount"></div>
+      </div>
+    </div>
+
+    <footer> <a href="https://facebook.com/both.i.306794"><p style="font-family: myname; text-align:center; color:var(--text-muted); margin-top: 2rem;"> សម្បត្តិ បុត្រ 12C </p></a></footer>
+  </div>
+
+  <!-- Result overlay -->
+  <div class="result-overlay" id="resultOverlay">
+    <div class="result-card" style="position: relative;">
+      
+      <!-- Added a wrapper 'exportArea' specifically to capture the result nicely as an image -->
+      <div id="exportArea" style="background: white; padding: 15px; border-radius: 12px; margin-bottom: 15px;">
+        <div class="result-label" id="resultLabel" style="font-family: forp1;">បានទៅលើ</div>
+        <div class="result-value" id="resultValue" style="display: none; font-family: Header;">-</div>
+        <div class="team-grid" id="teamGrid"></div>
+      </div>
+
+      <div class="result-actions" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;">
+        <button class="action-btn btn-spin-again" id="closeResult" style="font-family: forp1;">បង្វិលម្តងទៀត</button>
+        <!-- Custom Team Names Button (Result Screen) -->
+        <button class="action-btn" id="setTeamNamesResultBtn" style="font-family: forp1; background: #f59e0b; color: white; display: none;">កំណត់ឈ្មោះក្រុម</button>
+        
+        <!-- EXPORT BUTTONS -->
+        <button class="action-btn" id="exportImageBtn" style="font-family: forp1; background: #10b981; color: white; display: none;">📸 ទាញយកជារូបភាព</button>
+        <button class="action-btn" id="exportExcelBtn" style="font-family: forp1; background: #2563eb; color: white; display: none;">📊 ទាញយកជា Excel</button>
+        
+        <button class="action-btn btn-remove-choice" id="removeWinnerBtn" style="font-family: forp1;">លុបជម្រើសចេញ</button>
+
+        <!-- Cancel Button inside the Result Actions -->
+        <button class="action-btn" id="cancelResultBtn" style="font-family: forp1; background: #ef4444; color: white;">បោះបង់</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm clear modal -->
+  <div class="msg-box-overlay" id="clearConfirm">
+    <div class="msg-box" style="position: relative;">
+      <!-- Cancel X Button -->
+      <button class="btn-close-x" id="closeClearX">✕</button>
+      
+      <h3 style="font-family: forp1;">លុបទាំងអស់?</h3>
+      <p style="font-family: forp1;">ប្រាកដទេថានឹងលុបព្រោះពេលលុបម្តងគឺលុបទាំងអស់</p>
+      <div class="msg-box-actions">
+        <button class="msg-btn msg-btn-cancel" id="cancelClear" style="font-family: forp1;">មិនលុប</button>
+        <button class="msg-btn msg-btn-confirm" id="confirmClear" style="font-family: forp1;">លុប</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Set Custom Team Names Modal -->
+  <div class="msg-box-overlay" id="teamNameModal" style="display: none;">
+    <div class="msg-box" style="max-width: 450px; width: 95%; position: relative;">
+      <!-- Cancel X Button -->
+      <button class="btn-close-x" id="closeTeamNameModalX">✕</button>
+      
+      <h3 style="font-family: forp1; margin-top: 0; margin-bottom: 20px; text-align: center;">កំណត់ឈ្មោះក្រុមរៀងៗខ្លួន</h3>
+      
+      <!-- Inputs will be generated here -->
+      <div id="teamNameInputsContainer" style="max-height: 40vh; overflow-y: auto; text-align: left; padding-right: 5px; margin-bottom: 15px;">
+      </div>
+      
+      <div class="msg-box-actions" style="margin-top: 20px; display: flex; gap: 10px;">
+        <button class="msg-btn msg-btn-cancel" id="cancelTeamNames" style="font-family: forp1; flex: 1;">បោះបង់</button>
+        <button class="msg-btn msg-btn-confirm" id="saveTeamNames" style="font-family: forp1; background: #eab308; color: white; flex: 1;">រក្សាទុក</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const COLORS = ['#ec4899', '#f97316', '#eab308', '#22c55e', '#0ea5e9', '#6366f1', '#a855f7'];
+
+    let items = [
+      { name: 'ដាវី', gender: 'female' },
+      { name: 'ជីតា', gender: 'male' },
+      { name: 'ណារ៉ា', gender: 'male' },
+      { name: 'កញ្ញា', gender: 'male' },
+      { name: 'វ័ន្ត', gender: 'female' },
+      { name: 'មុន្នី', gender: 'male' },
+      { name: 'ថុនា', gender: 'female' },
+      { name: 'ដារ៉ា', gender: 'male' }
+    ];
+
+    let isSpinning = false;
+    let currentRotation = 0;
+    let namesHidden = false;
+    let lastWinnerIndex = -1;
+    let currentWinnerIndex = -1;
+    let appMode = 'single';
+    let customTeamNames = []; 
+    let currentTeams = []; 
+    let lastEditedGroupMode = 'groups'; // tracks which input user typed in last
+
+    const wheel = document.getElementById('wheel');
+    const wheelSvg = document.getElementById('wheelSvg');
+    const spinBtn = document.getElementById('spinBtn');
+    const resultOverlay = document.getElementById('resultOverlay');
+    const resultValue = document.getElementById('resultValue');
+    const resultLabel = document.getElementById('resultLabel');
+    const teamGrid = document.getElementById('teamGrid');
+    const closeResult = document.getElementById('closeResult');
+    const removeWinnerBtn = document.getElementById('removeWinnerBtn');
+    const addInput = document.getElementById('addInput');
+    const addBtn = document.getElementById('addBtn');
+    const itemsList = document.getElementById('itemsList');
+    const itemsCount = document.getElementById('itemsCount');
+    const hideToggle = document.getElementById('hideToggle');
+    const fsToggle = document.getElementById('fsToggle');
+    const clearBtn = document.getElementById('clearBtn');
+    const exitFs = document.getElementById('exitFs');
+    const mainContainer = document.getElementById('mainContainer');
+    const singleModeBtn = document.getElementById('singleModeBtn');
+    const groupModeBtn = document.getElementById('groupModeBtn');
+    const groupConfig = document.getElementById('groupConfig');
+    
+    // Advanced Configuration Elements
+    const numGroupsInput = document.getElementById('numGroupsInput');
+    const maxPeopleInput = document.getElementById('maxPeopleInput');
+    const pickRepCheckbox = document.getElementById('pickRepCheckbox');
+    
+    const setTeamNamesBtn = document.getElementById('setTeamNamesBtn');
+    const setTeamNamesResultBtn = document.getElementById('setTeamNamesResultBtn');
+    const teamNameModal = document.getElementById('teamNameModal');
+    const teamNameInputsContainer = document.getElementById('teamNameInputsContainer');
+    const saveTeamNames = document.getElementById('saveTeamNames');
+    const cancelTeamNames = document.getElementById('cancelTeamNames');
+
+    const exportImageBtn = document.getElementById('exportImageBtn');
+    const exportExcelBtn = document.getElementById('exportExcelBtn');
+    const exportArea = document.getElementById('exportArea');
+    
+    const cancelResultBtn = document.getElementById('cancelResultBtn');
+    const closeTeamNameModalX = document.getElementById('closeTeamNameModalX');
+    const closeClearX = document.getElementById('closeClearX');
+
+    function hexToRgb(hex) {
+      const h = hex.replace("#", "");
+      const full = h.length === 3 ? h.split("").map(c => c + c).join("") : h;
+      const n = parseInt(full, 16);
+      return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+    }
+
+    function getReadableTextColor(bgHex) {
+      const { r, g, b } = hexToRgb(bgHex);
+      const luminance = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+      return luminance > 0.62 ? "#111827" : "#ffffff";
+    }
+
+    // NEW: Auto-calculate function
+    function updateCalculations() {
+      let total = items.length;
+      if (total === 0) return; // Do nothing if there are no items
+
+      if (lastEditedGroupMode === 'groups') {
+        let groups = parseInt(numGroupsInput.value);
+        if (groups > 0) {
+          maxPeopleInput.value = Math.ceil(total / groups);
+        } else {
+          maxPeopleInput.value = '';
+        }
+      } else {
+        let people = parseInt(maxPeopleInput.value);
+        if (people > 0) {
+          numGroupsInput.value = Math.ceil(total / people);
+        } else {
+          numGroupsInput.value = '';
+        }
+      }
+    }
+
+    function init() {
+      renderWheel();
+      renderItems();
+      updateCalculations(); // Setup inputs on launch
+
+      spinBtn.addEventListener('click', spin);
+      addBtn.addEventListener('click', addItem);
+      hideToggle.addEventListener('click', toggleHideNames);
+      
+      fsToggle.addEventListener('click', enterFullScreen);
+      exitFs.addEventListener('click', exitFullScreen);
+      
+      document.addEventListener('fullscreenchange', syncFullScreenUI);
+      document.addEventListener('webkitfullscreenchange', syncFullScreenUI);
+
+      closeResult.addEventListener('click', () => resultOverlay.style.display = 'none');
+      cancelResultBtn.addEventListener('click', () => resultOverlay.style.display = 'none');
+      
+      closeTeamNameModalX.addEventListener('click', () => teamNameModal.style.display = 'none');
+      closeClearX.addEventListener('click', () => document.getElementById('clearConfirm').style.display = 'none');
+
+      // NEW: Event listeners to auto-calculate when user types
+      numGroupsInput.addEventListener('input', function() {
+        lastEditedGroupMode = 'groups';
+        updateCalculations();
+      });
+      maxPeopleInput.addEventListener('input', function() {
+        lastEditedGroupMode = 'people';
+        updateCalculations();
+      });
+
+      removeWinnerBtn.addEventListener('click', () => {
+        if (currentWinnerIndex !== -1) {
+          removeItem(currentWinnerIndex);
+          resultOverlay.style.display = 'none';
+        }
+      });
+
+      singleModeBtn.addEventListener('click', () => setMode('single'));
+      groupModeBtn.addEventListener('click', () => setMode('group'));
+
+      clearBtn.addEventListener('click', () => items.length > 0 && (document.getElementById('clearConfirm').style.display = 'flex'));
+      document.getElementById('cancelClear').addEventListener('click', () => (document.getElementById('clearConfirm').style.display = 'none'));
+      document.getElementById('confirmClear').addEventListener('click', () => {
+        items = [];
+        renderWheel();
+        renderItems();
+        numGroupsInput.value = '2';
+        maxPeopleInput.value = '';
+        lastEditedGroupMode = 'groups';
+        document.getElementById('clearConfirm').style.display = 'none';
+      });
+
+      addInput.addEventListener('keydown', (e) => e.key === 'Enter' && !e.shiftKey && (e.preventDefault(), addItem()));
+      
+      setTeamNamesBtn.addEventListener('click', openTeamNameModal);
+      setTeamNamesResultBtn.addEventListener('click', openTeamNameModal);
+      cancelTeamNames.addEventListener('click', () => teamNameModal.style.display = 'none');
+      saveTeamNames.addEventListener('click', saveCustomTeamNames);
+
+      exportImageBtn.addEventListener('click', exportToImage);
+      exportExcelBtn.addEventListener('click', exportToExcel);
+    }
+
+    // Dynamic Team Calculation updated to handle both modes seamlessly
+    function getCalculatedNumTeams() {
+      if (lastEditedGroupMode === 'people' && maxPeopleInput.value && parseInt(maxPeopleInput.value) > 0) {
+        if (items.length === 0) return 2; // Fallback
+        return Math.ceil(items.length / parseInt(maxPeopleInput.value));
+      }
+      return parseInt(numGroupsInput.value) || 2;
+    }
+
+    function openTeamNameModal() {
+      const count = getCalculatedNumTeams();
+      teamNameInputsContainer.innerHTML = '';
+      
+      for (let i = 0; i < count; i++) {
+        const val = customTeamNames[i] || '';
+        teamNameInputsContainer.innerHTML += `
+          <div style="display: flex; align-items: center; margin-bottom: 12px; gap: 15px;">
+            <label style="font-family: forp1; min-width: 65px; color: #475569;">ក្រុមទី ${i + 1}</label>
+            <input type="text" class="custom-team-input" data-index="${i}" value="${val}" placeholder="ក្រុមទី ${i + 1}..." 
+                   style="flex: 1; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-family: forp1; font-size: 1rem; outline: none; transition: border 0.2s;">
+          </div>
+        `;
+      }
+      teamNameModal.style.display = 'flex';
+    }
+
+    function saveCustomTeamNames() {
+      const inputs = document.querySelectorAll('.custom-team-input');
+      customTeamNames = Array.from(inputs).map(input => input.value.trim());
+      teamNameModal.style.display = 'none';
+      
+      if (resultOverlay.style.display === 'flex' && appMode === 'group') {
+        renderTeamGrid(currentTeams);
+      }
+    }
+
+    function exportToImage() {
+      exportImageBtn.textContent = 'កំពុងទាញយក...';
+      htmlToImage.toPng(exportArea, { 
+        backgroundColor: '#ffffff',
+        pixelRatio: 2 
+      })
+      .then(function (dataUrl) {
+        const link = document.createElement('a');
+        link.download = 'Team_Results.png';
+        link.href = dataUrl;
+        link.click();
+        exportImageBtn.textContent = '📸 ទាញយកជារូបភាព';
+      })
+      .catch(function (error) {
+        console.error('oops, something went wrong!', error);
+        exportImageBtn.textContent = '📸 ទាញយកជារូបភាព';
+      });
+    }
+
+    function exportToExcel() {
+      let csvContent = "";
+      csvContent += "ឈ្មោះក្រុម,ឈ្មោះសមាជិក,ភេទ\n"; 
+
+      currentTeams.forEach((members, i) => {
+        const teamName = customTeamNames[i] ? customTeamNames[i] : `ក្រុមទី ${i + 1}`;
+        members.forEach((m, j) => {
+          let genderKhmer = m.gender === 'male' ? 'ប្រុស' : (m.gender === 'female' ? 'ស្រី' : 'ផ្សេងៗ');
+          let repTag = (pickRepCheckbox.checked && j === 0) ? " (តំណាង/Rep)" : "";
+          csvContent += `"${teamName}","${m.name}${repTag}","${genderKhmer}"\n`;
+        });
+      });
+
+      const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement("a");
+      const url = URL.createObjectURL(blob);
+      link.setAttribute("href", url);
+      link.setAttribute("download", "Team_Results.csv");
+      link.style.visibility = 'hidden';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function setMode(mode) {
+      appMode = mode;
+      singleModeBtn.classList.toggle('active', mode === 'single');
+      groupModeBtn.classList.toggle('active', mode === 'group');
+      groupConfig.style.display = mode === 'group' ? 'block' : 'none';
+      
+      spinBtn.textContent = mode === 'single' ? 'បង្វិល' : 'ចាប់';
+    }
+
+    function enterFullScreen() {
+      if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen();
+      } else if (document.documentElement.webkitRequestFullscreen) {
+        document.documentElement.webkitRequestFullscreen();
+      }
+    }
+
+    function exitFullScreen() {
+      if (document.exitFullscreen) {
+        document.exitFullscreen();
+      } else if (document.webkitExitFullscreen) {
+        document.webkitExitFullscreen();
+      }
+    }
+
+    function syncFullScreenUI() {
+      const isFs = !!document.fullscreenElement || !!document.webkitFullscreenElement;
+      mainContainer.classList.toggle('immersive', isFs);
+      document.body.classList.toggle('fullscreen-active', isFs);
+    }
+
+    function toggleHideNames() {
+      namesHidden = !namesHidden;
+      hideToggle.classList.toggle('active', namesHidden);
+      document.getElementById('hideText').textContent = namesHidden ? "បង្ហាញជម្រើស" : "លាក់ជម្រើស";
+      document.getElementById('hideIcon').textContent = namesHidden ? "🙈" : "👁️";
+      renderWheel();
+      renderItems();
+    }
+
+    function getGenderIcon(gender) {
+      if (gender === 'male') return '♂️';
+      if (gender === 'female') return '♀️';
+      return '👤';
+    }
+
+    function setItemGender(index, gender) {
+      if (isSpinning) return;
+      items[index].gender = gender;
+      renderItems();
+      renderWheel();
+    }
+
+    function renderWheel() {
+      if (items.length === 0) {
+        wheelSvg.innerHTML = '<circle cx="50" cy="50" r="50" fill="#2d3748"/>';
+        return;
+      }
+
+      const segmentAngle = 360 / items.length;
+      let svg = `<defs><radialGradient id="hubGlow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="white" stop-opacity="0.15"/><stop offset="100%" stop-color="white" stop-opacity="0"/></radialGradient></defs>`;
+
+      let fSize = 6.2;
+      if (items.length > 15) fSize = 4.0;
+      if (items.length > 30) fSize = 2.5;
+
+      items.forEach((item, index) => {
+        const startAngle = index * segmentAngle;
+        const endAngle = startAngle + segmentAngle;
+        const startRad = (startAngle - 90) * Math.PI / 180;
+        const endRad = (endAngle - 90) * Math.PI / 180;
+
+        const x1 = 50 + 50 * Math.cos(startRad);
+        const y1 = 50 + 50 * Math.sin(startRad);
+        const x2 = 50 + 50 * Math.cos(endRad);
+        const y2 = 50 + 50 * Math.sin(endRad);
+
+        const largeArc = segmentAngle > 180 ? 1 : 0;
+        const pathD = `M 50 50 L ${x1} ${y1} A 50 50 0 ${largeArc} 1 ${x2} ${y2} Z`;
+
+        const sliceColor = COLORS[index % COLORS.length];
+        const textColor = getReadableTextColor(sliceColor);
+        const label = namesHidden ? `?` : (item.name.length > 12 ? item.name.slice(0, 10) + ".." : item.name);
+
+        const midAngle = startAngle + segmentAngle / 2;
+        const radius = 32;
+        const tx = 50 + radius * Math.cos((midAngle - 90) * Math.PI / 180);
+        const ty = 50 + radius * Math.sin((midAngle - 90) * Math.PI / 180);
+
+        let rot = midAngle - 90;
+        if (rot > 90) rot -= 180;
+        if (rot < -90) rot += 180;
+
+        svg += `
+          <path d="${pathD}" fill="${sliceColor}" stroke="rgba(255,255,255,0.2)" stroke-width="0.3"></path>
+          <text x="${tx}" y="${ty}" fill="${textColor}" font-size="${fSize}" font-weight="700" text-anchor="middle" dominant-baseline="middle" transform="rotate(${rot}, ${tx}, ${ty})" style="font-family: 'Spiner', sans-serif; pointer-events:none;">${label}</text>
+        `;
+      });
+
+      svg += `<circle cx="50" cy="50" r="5" fill="white" />`;
+      wheelSvg.innerHTML = svg;
+    }
+
+    function renderItems() {
+      itemsList.innerHTML = items.length ? items.map((item, i) => `
+        <div class="item">
+          <div class="item-color" style="background: ${COLORS[i % COLORS.length]}"></div>
+          <div class="item-name">
+            ${namesHidden ? '' : `
+              <div class="gender-toggle-group">
+                <button class="mini-gender-btn male ${item.gender === 'male' ? 'active' : ''}" onclick="setItemGender(${i}, 'male')">♂️</button>
+                <button class="mini-gender-btn female ${item.gender === 'female' ? 'active' : ''}" onclick="setItemGender(${i}, 'female')">♀️</button>
+                <button class="mini-gender-btn none ${item.gender === 'none' ? 'active' : ''}" onclick="setItemGender(${i}, 'none')">👤</button>
+              </div>
+            `}
+            <span class="item-label-text">${namesHidden ? 'Choice ' + (i + 1) : item.name}</span>
+          </div>
+          <button class="item-remove" onclick="removeItem(${i})">×</button>
+        </div>`).join('') : '<div style="color: var(--text-muted); text-align:center; padding: 1rem;">No items added</div>';
+
+      itemsCount.textContent = `${items.length} items`;
+    }
+
+    function addItem() {
+      const v = addInput.value.trim();
+      if (!v) return;
+      const newNames = v.split(/[\n\r\t]+|,/).map(n => n.trim()).filter(n => n !== "");
+      if (newNames.length === 0) return;
+
+      items.push(...newNames.map(name => ({ name, gender: 'none' })));
+      addInput.value = '';
+      renderWheel();
+      renderItems();
+      updateCalculations(); // Recalculate boxes when adding new items
+    }
+
+    function removeItem(i) {
+      items.splice(i, 1);
+      lastWinnerIndex = -1;
+      renderWheel();
+      renderItems();
+      updateCalculations(); // Recalculate boxes when removing items
+    }
+
+    function spin() {
+      if (isSpinning || !items.length) return;
+      if (appMode === 'single') runSingleWinner();
+      else runTeamPicker();
+    }
+
+    function runSingleWinner() {
+      isSpinning = true;
+      spinBtn.disabled = true;
+      resultOverlay.style.display = 'none';
+      resultValue.style.display = 'none';
+      removeWinnerBtn.style.display = 'inline-block';
+      
+      setTeamNamesResultBtn.style.display = 'none'; 
+      exportImageBtn.style.display = 'none';
+      exportExcelBtn.style.display = 'none';
+
+      let randomIndex;
+      if (items.length > 1) {
+        do { randomIndex = Math.floor(Math.random() * items.length); } while (randomIndex === lastWinnerIndex);
+      } else randomIndex = 0;
+
+      lastWinnerIndex = randomIndex;
+      currentWinnerIndex = randomIndex;
+
+      const segmentAngle = 360 / items.length;
+      const targetAngle = segmentAngle * randomIndex + segmentAngle / 2;
+      
+      // Changed to 6 spins so it goes fast at first
+      const rotationToAdd = 360 * 6 + (360 - targetAngle) - (currentRotation % 360);
+      currentRotation += rotationToAdd;
+
+      // Force an incredible fast-to-slow ease-out curve in JavaScript for exactly 6 seconds
+      wheel.style.transition = 'transform 6s cubic-bezier(0.1, 0.7, 0.1, 1)';
+      wheel.classList.add('spinning');
+      wheel.style.transform = `rotate(${currentRotation}deg)`;
+
+      // Result pops up right as the 6-second spin finishes
+      setTimeout(() => {
+        wheel.classList.remove('spinning');
+        isSpinning = false;
+        spinBtn.disabled = false;
+
+        const winner = items[randomIndex];
+        resultLabel.textContent = "បានទៅលើ";
+        resultValue.innerHTML = `${getGenderIcon(winner.gender)} ${winner.name}`;
+        resultValue.style.display = 'flex';
+        resultValue.style.color = COLORS[randomIndex % COLORS.length];
+
+        teamGrid.style.display = 'none';
+        resultOverlay.style.display = 'flex';
+        createConfetti();
+      }, 6000);
+    }
+    
+    function renderTeamGrid(teamsToRender) {
+      teamGrid.innerHTML = teamsToRender.map((members, i) => {
+        const displayName = customTeamNames[i] ? customTeamNames[i] : `ក្រុមទី ${i + 1}`;
+        
+        return `
+          <div class="team-box">
+            <div class="team-title" style="font-family: Header; display: flex; justify-content: space-between; align-items: center;">
+              <span>${displayName}</span>
+              <span>${members.length}</span>
+            </div>
+            <ul style="padding-top: 0.5rem">
+              ${members.map((m, j) => {
+                let repIcon = (pickRepCheckbox.checked && j === 0) ? '<span title="Representative (តំណាង)" style="margin-right: 5px;">👑</span>' : '';
+                return `<li class="team-member" style="font-family: Spiner;">${repIcon}${getGenderIcon(m.gender)} ${m.name}</li>`;
+              }).join('')}
+            </ul>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function runTeamPicker() {
+      if (items.length < 2) return;
+
+      isSpinning = true;
+      spinBtn.disabled = true;
+      removeWinnerBtn.style.display = 'none';
+      
+      setTeamNamesResultBtn.style.display = 'inline-block'; 
+      exportImageBtn.style.display = 'inline-block';
+      exportExcelBtn.style.display = 'inline-block';
+
+      // Force an incredible fast-to-slow ease-out curve in JavaScript for exactly 6 seconds
+      wheel.style.transition = 'transform 6s cubic-bezier(0.1, 0.7, 0.1, 1)';
+      wheel.classList.add('spinning');
+      
+      // Changed to 6 spins (2160 degrees) so it spins fast and long
+      currentRotation += 2160;
+      wheel.style.transform = `rotate(${currentRotation}deg)`;
+
+      // Result pops up right as the 6-second spin finishes
+      setTimeout(() => {
+        wheel.classList.remove('spinning');
+        isSpinning = false;
+        spinBtn.disabled = false;
+
+        const numTeams = getCalculatedNumTeams();
+        const teams = Array.from({ length: numTeams }, () => []);
+
+        const males = items.filter(i => i.gender === 'male').sort(() => Math.random() - 0.5);
+        const females = items.filter(i => i.gender === 'female').sort(() => Math.random() - 0.5);
+        const others = items.filter(i => i.gender === 'none').sort(() => Math.random() - 0.5);
+
+        let teamIdx = 0;
+        [males, females, others].forEach(bucket => {
+          bucket.forEach(member => {
+            teams[teamIdx % numTeams].push(member);
+            teamIdx++;
+          });
+        });
+
+        currentTeams = teams; 
+        resultLabel.textContent = "សមាជិកក្រុមដែលបានបង្វិល"; 
+        resultValue.style.display = 'none';
+        teamGrid.style.display = 'grid';
+
+        renderTeamGrid(currentTeams);
+
+        resultOverlay.style.display = 'flex';
+        createConfetti();
+      }, 6000);
+    }
+
+    function createConfetti() {
+      const colors = ['#ec4899', '#f97316', '#eab308', '#22c55e', '#0ea5e9', '#6366f1'];
+      for (let i = 0; i < 60; i++) {
+        const c = document.createElement('div');
+        c.className = 'confetti';
+        c.style.background = colors[Math.floor(Math.random() * colors.length)];
+        c.style.left = '50%';
+        c.style.top = '40%';
+        c.style.setProperty('--tx', `${(Math.random() - 0.5) * 800}px`);
+        c.style.setProperty('--ty', `${(Math.random() - 0.5) * 800}px`);
+        document.body.appendChild(c);
+        requestAnimationFrame(() => c.classList.add('animate'));
+        setTimeout(() => c.remove(), 1500);
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

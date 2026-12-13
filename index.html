@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="icon" href="Logo NGS transparent.png" type="image/png">
+    <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Web Tools - Hub
+  </title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap');
+
+    /* === PURE CSS STYLES === */
+    :root {
+      /* Dark Mode Variables (Default) - Academic Slate & Navy */
+      --bg-color: #0f172a; /* Slate 900 */
+      --panel-bg: rgba(30, 41, 59, 0.8);
+      --card-bg: rgba(30, 41, 59, 0.8);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-primary: #3b82f6; /* Educational Blue */
+      --accent-secondary: #10b981; /* Success Green */
+      --border-color: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(255, 255, 255, 0.2);
+      --card-hover-bg: rgba(51, 65, 85, 0.9);
+      --shadow-hover: rgba(0, 0, 0, 0.4);
+      --btn-bg: rgba(255, 255, 255, 0.08);
+      --btn-border: rgba(255, 255, 255, 0.15);
+      --header-bg: rgba(15, 23, 42, 0.85);
+      --footer-bg: rgba(15, 23, 42, 0.9);
+      --grid-pattern: rgba(255, 255, 255, 0.03);
+    }
+
+    /* Light Mode Variables - Clean Paper & Books */
+    body.light-mode {
+      --bg-color: #f8fafc; /* Clean off-white paper */
+      --panel-bg: rgba(255, 255, 255, 0.9);
+      --card-bg: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border-color: rgba(0, 0, 0, 0.08);
+      --border-hover: rgba(0, 0, 0, 0.15);
+      --card-hover-bg: #ffffff;
+      --shadow-hover: rgba(148, 163, 184, 0.25);
+      --btn-bg: #f1f5f9;
+      --btn-border: #e2e8f0;
+      --header-bg: rgba(248, 250, 252, 0.85);
+      --footer-bg: #f1f5f9;
+      --grid-pattern: rgba(0, 0, 0, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: var(--bg-color);
+      /* Educational Graph Paper/Dot Grid Pattern */
+      background-image: radial-gradient(var(--grid-pattern) 2px, transparent 2px);
+      background-size: 30px 30px;
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      position: relative;
+      transition: background-color 0.4s ease, color 0.4s ease, background-image 0.4s ease;
+    }
+
+    /* Soft Academic Background Glows */
+    .bg-glow-1 {
+      position: absolute; top: -10%; left: -10%;
+      width: 40vw; height: 40vw;
+      background: rgba(59, 130, 246, 0.12); /* Blue glow */
+      border-radius: 50%; filter: blur(120px); z-index: -1;
+    }
+    .bg-glow-2 {
+      position: absolute; bottom: -10%; right: -10%;
+      width: 40vw; height: 40vw;
+      background: rgba(16, 185, 129, 0.12); /* Emerald glow */
+      border-radius: 50%; filter: blur(120px); z-index: -1;
+    }
+
+    /* Header */
+    header {
+      width: 100%;
+      padding: 1.25rem 2rem;
+      background: var(--header-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      transition: background-color 0.4s ease, border-color 0.4s ease;
+    }
+
+    .header-spacer {
+      flex: 1;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--accent-primary);
+    }
+
+    body.light-mode .logo {
+      color: #1e40af; /* Darker blue for light mode */
+    }
+
+    /* Theme Toggle Button */
+    .theme-toggle-container {
+      flex: 1;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .theme-btn {
+      background: transparent;
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      cursor: pointer;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px; /* Squarer, more structured button */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+    }
+
+    .theme-btn:hover {
+      background: var(--btn-bg);
+      border-color: var(--text-muted);
+    }
+
+    /* Main Content */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 4rem 2rem;
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .hero-text {
+      text-align: center;
+      margin-bottom: 4rem;
+      animation: fadeInDown 0.8s ease-out forwards;
+    }
+
+    .hero-text h1 {
+      font-size: 3rem;
+      font-weight: 800;
+      margin-bottom: 1.25rem;
+      color: var(--text-main);
+    }
+
+    .hero-text p {
+      font-size: 1.125rem;
+      color: var(--text-muted);
+      max-width: 650px;
+      margin: 0 auto;
+      line-height: 1.7;
+      transition: color 0.4s ease;
+    }
+
+    /* Menu Grid */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 2.5rem;
+      width: 100%;
+      max-width: 850px;
+    }
+
+    /* Cards - Textbook / Folder Style */
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-color);
+      border-radius: 1rem;
+      padding: 2.5rem 2rem;
+      text-decoration: none;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      opacity: 0;
+      animation: fadeInUp 0.8s ease-out forwards;
+      animation-delay: 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Colored Top Border for academic folder look */
+    .card-picker { border-top: 5px solid var(--accent-primary); }
+    .card-timer { border-top: 5px solid var(--accent-secondary); }
+
+    .card:nth-child(2) {
+      animation-delay: 0.4s;
+    }
+
+    .card:hover {
+      transform: translateY(-8px);
+      background: var(--card-hover-bg);
+      border-color: var(--border-hover);
+      box-shadow: 0 20px 40px -10px var(--shadow-hover);
+    }
+
+    .card-icon {
+      width: 5.5rem;
+      height: 5.5rem;
+      border-radius: 50%; /* Circle looks more like a subject badge */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+      transition: all 0.4s ease;
+      background: var(--btn-bg);
+      border: 1px solid var(--border-color);
+    }
+
+    .card-picker .card-icon {
+      color: var(--accent-primary);
+    }
+
+    .card-timer .card-icon {
+      color: var(--accent-secondary);
+    }
+
+    body.light-mode .card-picker .card-icon { background: #eff6ff; border-color: #bfdbfe; color: #2563eb; }
+    body.light-mode .card-timer .card-icon { background: #ecfdf5; border-color: #a7f3d0; color: #059669; }
+
+    .card:hover .card-icon {
+      transform: scale(1.08);
+    }
+
+    .card h2 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+
+    .card p {
+      color: var(--text-muted);
+      font-size: 1rem;
+      line-height: 1.6;
+      margin-bottom: 2.5rem;
+      transition: color 0.4s ease;
+    }
+
+    .card-btn {
+      margin-top: auto;
+      padding: 0.8rem 2rem;
+      border-radius: 0.5rem; /* Structured academic button */
+      font-size: 0.95rem;
+      font-weight: 600;
+      background: var(--btn-bg);
+      border: 1px solid var(--btn-border);
+      color: var(--text-main);
+      transition: all 0.3s;
+    }
+
+    .card-picker:hover .card-btn {
+      background: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: #ffffff;
+    }
+
+    .card-timer:hover .card-btn {
+      background: var(--accent-secondary);
+      border-color: var(--accent-secondary);
+      color: #ffffff;
+    }
+
+    /* Footer */
+    footer {
+      width: 100%;
+      padding: 2rem;
+      text-align: center;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-color);
+      background: var(--footer-bg);
+      font-size: 0.875rem;
+      margin-top: auto;
+      transition: background-color 0.4s ease, border-color 0.4s ease, color 0.4s ease;
+    }
+
+    /* Animations */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      .hero-text h1 { font-size: 2.25rem; }
+      .menu-grid { grid-template-columns: 1fr; }
+      header { padding: 1.25rem 1rem; }
+    }
+    
+    @font-face {
+        font-family: K1;
+        src: url(Kh-Bokor.ttf);
+    }
+    @font-face {
+        font-family: K2;
+        src: url(Kh\ Prey\ Veng.ttf);
+    }
+    @font-face {
+        font-family: p1;
+        src: url(Khmer\ CN\ Kam\ Rieng\ V2.ttf);
+    }
+    @font-face {
+        font-family: K3;
+        src: url(KhmerOSmuolpali.ttf);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient Glows -->
+  <div class="bg-glow-1"></div>
+  <div class="bg-glow-2"></div>
+  <!-- Header -->
+  <header>
+    <!-- Spacer to perfectly center the logo -->
+    <div class="header-spacer"></div>
+    
+    <div class="logo" style="font-family: K1;">
+      <!-- Book / Graduation Icon -->
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
+      </svg>
+      មជ្ឈមណ្ឌលឧបករណ៍
+    </div>
+
+    <!-- Theme Toggle Button Area -->
+    <div class="theme-toggle-container">
+      <button id="theme-btn" class="theme-btn" aria-label="Toggle Dark/Light Mode">
+        <!-- Sun Icon (Hidden in dark mode by default) -->
+        <svg id="icon-sun" style="display: none;" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+        <!-- Moon Icon -->
+        <svg id="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main>
+    <div class="hero-text" style="font-family: K2;">
+      <h1>ជ្រើសរើសឧបករណ៍</h1>
+      <p style="font-family: p1;">សូមជ្រើសរើសកម្មវិធីមួយក្នុងចំណោមកម្មវិធីខាងក្រោមដើម្បីចាប់ផ្តើម។ បង្កើតឡើងជាមួយនឹងការរចនាដ៏ស្រស់ស្អាត និងដំណើរការល្អឥតខ្ចោះ។</p>
+    </div>
+
+    <div class="menu-grid">
+      
+      <!-- Card 1: PickerWheel -->
+      <a href="picker.html" class="card card-picker">
+        <div class="card-icon">
+          <!-- Wheel Icon -->
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="2" x2="12" y2="22"/>
+            <line x1="2" y1="12" x2="22" y2="12"/>
+            <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
+            <line x1="4.93" y1="19.07" x2="19.07" y2="4.93"/>
+          </svg>
+        </div>
+        <h2 style="font-family: K3;">បង្វិលឈ្មោះ</h2>
+        <p style="font-family: p1;">កម្មវិធីបង្កើតជម្រើសចៃដន្យដ៏រីករាយ និងការងារជាក្រុម។ បង្វិលឈ្មោះដើម្បីឱ្យវាសនាសម្រេចជំហានបន្ទាប់របស់អ្នក ធ្វើកំហាត់និងទទួលទារណកម្មផ្សេងៗ🤣🤣</p>
+        <div class="card-btn" style="font-family: K3;">បើកបង្វិលឈ្មោះ</div>
+      </a>
+
+      <!-- Card 2: ProTimer -->
+      <a href="stopwatch.html" class="card card-timer">
+        <div class="card-icon">
+          <!-- Timer Icon -->
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <polyline points="12 6 12 12 16 14"/>
+            <line x1="10" x2="14" y1="2" y2="2"/>
+          </svg>
+        </div>
+        <h2 style="font-family: K3;">កំណត់ពេលវេលា</h2>
+        <p style="font-family: p1;">កម្មវិធីបង្កើតជម្រើសចៃដន្យដ៏រីករាយ និងការកំណត់ពេលវេលាណាមួយ ក្នុងការធ្វើលំហាត់និងឈជើងម្ខាងជាដើម😖</p>
+        <div class="card-btn" style="font-family: K3;">បើកការកំណត់ពេលវេលា</div>
+      </a>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <a href="https://www.facebook.com/both.i.306794">
+    <p>&copy; Made by Sambath Both 12C in NGS Kouk Pring High school</p>
+    </a>
+  </footer>
+
+  <!-- Dark/Light Mode Script -->
+  <script>
+    const themeBtn = document.getElementById('theme-btn');
+    const iconSun = document.getElementById('icon-sun');
+    const iconMoon = document.getElementById('icon-moon');
+    const body = document.body;
+
+    // Check if user previously selected a theme and saved it in localStorage
+    const savedTheme = localStorage.getItem('site-theme');
+
+    // Apply saved theme on load
+    if (savedTheme === 'light') {
+      body.classList.add('light-mode');
+      iconSun.style.display = 'block';
+      iconMoon.style.display = 'none';
+    } else {
+      iconSun.style.display = 'none';
+      iconMoon.style.display = 'block';
+    }
+
+    // Toggle theme when button is clicked
+    themeBtn.addEventListener('click', () => {
+      body.classList.toggle('light-mode');
+      const isLightMode = body.classList.contains('light-mode');
+
+      if (isLightMode) {
+        iconSun.style.display = 'block';
+        iconMoon.style.display = 'none';
+        localStorage.setItem('site-theme', 'light');
+      } else {
+        iconSun.style.display = 'none';
+        iconMoon.style.display = 'block';
+        localStorage.setItem('site-theme', 'dark');
+      }
+    });
+  </script>
+</body>
+</html>

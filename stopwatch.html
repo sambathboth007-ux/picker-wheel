@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" href="Logo NGS transparent.png" type="image/png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ProTimer App</title>
+  
+  <a href="index.html" class="back-to-menu" style="font-family: forp1, sans-serif;">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px;">
+      <line x1="19" y1="12" x2="5" y2="12"></line>
+      <polyline points="12 19 5 12 12 5"></polyline>
+    </svg>
+    ត្រឡប់ទៅម៉ឺនុយ
+  </a>
+
+  <!-- FULLSCREEN TOGGLE BUTTON -->
+  <button id="fullscreen-toggle" class="fullscreen-toggle" onclick="toggleFullscreen()" aria-label="Toggle Fullscreen">
+    <!-- Enter Fullscreen Icon -->
+    <svg id="icon-fs-enter" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+    </svg>
+    <!-- Exit Fullscreen Icon -->
+    <svg id="icon-fs-exit" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"></path>
+    </svg>
+  </button>
+
+  <!-- THEME TOGGLE BUTTON -->
+  <button id="theme-toggle" class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle Dark/Light Mode">
+    <!-- Sun Icon (Hidden by default in dark mode) -->
+    <svg id="icon-sun" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+    <!-- Moon Icon -->
+    <svg id="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+    </svg>
+  </button>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Roboto+Mono:wght@300;400;500;700&display=swap');
+
+    @font-face {
+      font-family: forp1;
+      src: url(Chenla.ttf);
+    }
+
+    /* === PURE CSS STYLES WITH THEME VARIABLES === */
+    :root {
+      /* Dark Mode Default */
+      --bg-color: #030712; 
+      --panel-bg: rgba(17, 24, 39, 0.7);
+      --panel-border: rgba(255, 255, 255, 0.08);
+      --text-main: #f8fafc;
+      --text-muted: #9ca3af;
+      
+      --blue-main: #2563eb;
+      --blue-glow: rgba(37, 99, 235, 0.2);
+      --green-main: #059669;
+      --green-glow: rgba(5, 150, 105, 0.1);
+      --red-main: #ef4444;
+      --yellow-main: #eab308;
+
+      --tab-bg: rgba(17, 24, 39, 0.8);
+      --tab-active-bg: #374151;
+      --tab-active-text: white;
+      --tab-hover-bg: rgba(31, 41, 55, 0.5);
+      --tab-hover-text: #e5e7eb;
+
+      --circle-bg: rgba(31, 41, 55, 0.5);
+      --inner-border: rgba(55, 65, 81, 0.5);
+      --time-main-text: white;
+      --input-color: white;
+      --input-border: #4b5563;
+
+      --btn-sec-bg: #1f2937;
+      --btn-sec-text: #d1d5db;
+      --btn-sec-hover: #374151;
+
+      --lap-item-bg: rgba(31, 41, 55, 0.3);
+      --lap-item-border: rgba(55, 65, 81, 0.3);
+      --lap-total-text: #d1d5db;
+
+      --ring-stroke: rgba(75, 85, 99, 0.3);
+    }
+
+    /* Light Mode Overrides */
+    :root.light-mode {
+      --bg-color: #f1f5f9; 
+      --panel-bg: rgba(255, 255, 255, 0.65);
+      --panel-border: rgba(255, 255, 255, 0.6);
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      
+      --blue-glow: rgba(59, 130, 246, 0.15);
+      --green-glow: rgba(16, 185, 129, 0.15);
+
+      --tab-bg: rgba(255, 255, 255, 0.6);
+      --tab-active-bg: #ffffff;
+      --tab-active-text: #0f172a;
+      --tab-hover-bg: rgba(255, 255, 255, 0.4);
+      --tab-hover-text: #334155;
+
+      --circle-bg: rgba(255, 255, 255, 0.6);
+      --inner-border: rgba(0, 0, 0, 0.1);
+      --time-main-text: #0f172a;
+      --input-color: #0f172a;
+      --input-border: #94a3b8;
+
+      --btn-sec-bg: #ffffff;
+      --btn-sec-text: #475569;
+      --btn-sec-hover: #f1f5f9;
+
+      --lap-item-bg: rgba(255, 255, 255, 0.6);
+      --lap-item-border: rgba(0, 0, 0, 0.1);
+      --lap-total-text: #334155;
+
+      --ring-stroke: rgba(0, 0, 0, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    button {
+      cursor: pointer;
+      outline: none;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* === FLOATING BUTTONS === */
+    .back-to-menu, .theme-toggle, .fullscreen-toggle {
+      position: absolute;
+      top: 20px;
+      background: rgba(255, 255, 255, 0.9);
+      color: #334155;
+      border-radius: 9999px;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      transition: all 0.2s ease;
+      z-index: 100;
+      border: 1px solid #e2e8f0;
+      backdrop-filter: blur(8px);
+    }
+
+    .back-to-menu { left: 20px; padding: 10px 16px; }
+    .theme-toggle { right: 20px; padding: 10px; justify-content: center; }
+    .fullscreen-toggle { right: 70px; padding: 10px; justify-content: center; }
+
+    .back-to-menu:hover, .theme-toggle:hover, .fullscreen-toggle:hover {
+      background: #ffffff;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+    }
+    
+    .back-to-menu:hover { color: #ec4899; }
+
+    :root.light-mode .back-to-menu, 
+    :root.light-mode .theme-toggle,
+    :root.light-mode .fullscreen-toggle {
+      background: rgba(17, 24, 39, 0.85);
+      color: #f8fafc;
+      border-color: #374151;
+    }
+    :root.light-mode .back-to-menu:hover, 
+    :root.light-mode .theme-toggle:hover,
+    :root.light-mode .fullscreen-toggle:hover {
+      background: #111827;
+    }
+
+    @media (max-width: 600px) {
+      .back-to-menu { top: 15px; left: 15px; padding: 8px 14px; font-size: 0.85rem; }
+      .theme-toggle { top: 15px; right: 15px; padding: 8px; }
+      .fullscreen-toggle { top: 15px; right: 55px; padding: 8px; }
+    }
+
+    /* Layout & Glassmorphism */
+    .app-container {
+      max-width: 28rem;
+      width: 100%;
+      background: var(--panel-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 2.5rem;
+      padding: 2.5rem 2rem;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--panel-border);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    :root.light-mode .app-container {
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1);
+    }
+
+    .bg-glow-blue {
+      position: absolute; top: 0; left: 25%;
+      width: 12rem; height: 12rem;
+      background: var(--blue-glow);
+      border-radius: 50%; filter: blur(80px); z-index: -1;
+      transition: background 0.3s;
+    }
+
+    .bg-glow-green {
+      position: absolute; bottom: 0; right: 25%;
+      width: 16rem; height: 16rem;
+      background: var(--green-glow);
+      border-radius: 50%; filter: blur(100px); z-index: -1;
+      transition: background 0.3s;
+    }
+
+    /* Tab Navigation */
+    .tabs {
+      display: flex;
+      background: var(--tab-bg);
+      border-radius: 9999px;
+      padding: 0.375rem;
+      margin-bottom: 2.5rem;
+      border: 1px solid var(--inner-border);
+      position: relative;
+      z-index: 10;
+      transition: background 0.3s, border-color 0.3s;
+    }
+
+    .tab-btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.625rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      transition: all 0.3s;
+    }
+
+    .tab-btn.active {
+      background: var(--tab-active-bg);
+      color: var(--tab-active-text);
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    .tab-btn:not(.active):hover {
+      color: var(--tab-hover-text);
+      background: var(--tab-hover-bg);
+    }
+
+    /* Views */
+    .view-container {
+      min-height: 450px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      animation: fadeIn 0.3s ease-out forwards;
+    }
+
+    /* Circular Display */
+    .display-circle {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 16rem;
+      height: 16rem;
+      border-radius: 50%;
+      background: var(--circle-bg);
+      transition: all 0.5s;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .inner-border {
+      position: absolute;
+      inset: 0.5rem;
+      border-radius: 50%;
+      border: 1px solid var(--inner-border);
+      pointer-events: none;
+      transition: border-color 0.3s;
+    }
+
+    .display-circle.sw-running {
+      background: rgba(30, 58, 138, 0.15);
+      animation: pulseGlow 2s infinite;
+    }
+
+    .display-circle.tm-ringing {
+      background: rgba(127, 29, 29, 0.15);
+      box-shadow: 0 0 50px rgba(239, 68, 68, 0.4);
+    }
+
+    /* Text & Formatting */
+    .time-wrapper {
+      text-align: center;
+      z-index: 10;
+    }
+
+    .time-main {
+      font-size: 3rem;
+      font-family: 'Roboto Mono', monospace;
+      font-weight: 300;
+      letter-spacing: 0.05em;
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      color: var(--time-main-text);
+      transition: color 0.3s;
+    }
+
+    .time-main span.unit { width: 4rem; text-align: center; }
+    .time-main span.separator { color: var(--blue-main); margin: 0 0.25rem; opacity: 0.8; }
+    .tm-color-red { color: var(--red-main) !important; }
+    .tm-color-red span.separator { color: var(--red-main) !important; }
+    
+    .time-ms {
+      font-size: 1.5rem;
+      font-family: 'Roboto Mono', monospace;
+      color: #60a5fa;
+      margin-top: 0.5rem;
+    }
+    .time-ms-gray { color: var(--text-muted); }
+
+    /* Inputs for Timer */
+    .input-group {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.875rem;
+      font-family: 'Roboto Mono', monospace;
+      gap: 0.5rem;
+      z-index: 10;
+    }
+
+    .time-input {
+      width: 3.5rem;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid var(--input-border);
+      color: var(--input-color);
+      text-align: center;
+      outline: none;
+      transition: border-color 0.3s, color 0.3s;
+    }
+
+    .time-input:focus { border-color: var(--green-main); }
+    input[type=number]::-webkit-inner-spin-button, 
+    input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+    /* Controls (Buttons) */
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5rem;
+      margin-top: 2.5rem;
+      width: 100%;
+    }
+
+    .btn-sec {
+      width: 3.5rem;
+      height: 3.5rem;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--btn-sec-bg);
+      color: var(--btn-sec-text);
+      transition: all 0.2s;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    }
+    .btn-sec:hover:not(:disabled) { background: var(--btn-sec-hover); }
+    .btn-sec:active:not(:disabled) { transform: scale(0.95); }
+    .btn-sec:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-main {
+      width: 5rem;
+      height: 5rem;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      color: white;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    }
+    .btn-main:active { transform: scale(0.95); }
+
+    /* specific button states */
+    .btn-main.sw-play { background: var(--blue-main); }
+    .btn-main.sw-play:hover { background: #1d4ed8; }
+    .btn-main.sw-pause { background: rgba(239, 68, 68, 0.1); color: var(--red-main); border: 1px solid rgba(239, 68, 68, 0.3); }
+    
+    .btn-main.tm-play { background: var(--green-main); box-shadow: 0 0 20px rgba(16, 185, 129, 0.4); }
+    .btn-main.tm-play:hover { background: #047857; }
+    .btn-main.tm-pause { background: rgba(234, 179, 8, 0.1); color: var(--yellow-main); border: 1px solid rgba(234, 179, 8, 0.3); }
+
+    .btn-dismiss {
+      padding: 1rem 2rem;
+      border-radius: 9999px;
+      background: #dc2626;
+      color: white;
+      font-weight: bold;
+      letter-spacing: 0.05em;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: 0 0 20px rgba(239, 68, 68, 0.5);
+      transition: all 0.2s;
+      text-transform: uppercase;
+    }
+    .btn-dismiss:hover { background: #b91c1c; }
+    .btn-dismiss:active { transform: scale(0.95); }
+
+    /* SVG Rings */
+    .ring-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+      pointer-events: none;
+    }
+    .ring-progress { transition: stroke-dashoffset 0.1s linear; }
+
+    /* Laps Container */
+    .laps-container {
+      width: 100%;
+      margin-top: 2.5rem;
+      height: 12rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      padding-right: 0.5rem;
+    }
+    .laps-container::-webkit-scrollbar { display: none; }
+
+    .lap-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem;
+      border-radius: 0.75rem;
+      background: var(--lap-item-bg);
+      border: 1px solid var(--lap-item-border);
+      animation: fadeIn 0.3s ease-out forwards;
+      transition: background 0.3s, border-color 0.3s;
+    }
+    .lap-num { color: var(--text-muted); font-family: 'Roboto Mono', monospace; font-size: 0.875rem; width: 3rem; }
+    .lap-time { color: #60a5fa; font-family: 'Roboto Mono', monospace; font-size: 1.125rem; }
+    .lap-total { color: var(--lap-total-text); font-family: 'Roboto Mono', monospace; }
+    .empty-state { color: var(--text-muted); text-align: center; margin-top: 2.5rem; font-style: italic; }
+
+    /* Keyframe Animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 20px 0px rgba(59, 130, 246, 0.3); }
+      50% { box-shadow: 0 0 40px 10px rgba(59, 130, 246, 0.5); }
+    }
+    @keyframes spin-ring {
+      100% { transform: rotate(270deg); }
+    }
+    @keyframes shake-ring {
+      0%, 50%, 100% { transform: rotate(0); }
+      10%, 30% { transform: rotate(15deg); }
+      20%, 40% { transform: rotate(-10deg); }
+    }
+
+    .anim-spin { animation: spin-ring 10s linear infinite; transform-origin: center; }
+    .anim-shake { animation: shake-ring 1.5s ease-in-out infinite; }
+
+    /* === FULLSCREEN OVERLAY STYLES === */
+    #fullscreen-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #000;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+    #fullscreen-time {
+      font-size: 28vw;
+      font-family: 'Roboto Mono', monospace;
+      font-weight: 500;
+      color: white;
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Fullscreen Massive Display Overlay -->
+  <div id="fullscreen-overlay" class="hidden" title="Click to exit fullscreen">
+    <div id="fullscreen-time">0:00</div>
+  </div>
+
+  <div class="app-container">
+    
+    <!-- Decorative background glows -->
+    <div class="bg-glow-blue"></div>
+    <div class="bg-glow-green"></div>
+
+    <!-- Tab Navigation -->
+    <div class="tabs">
+      <button id="tab-stopwatch" onclick="switchTab('stopwatch')" class="tab-btn active">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Stopwatch
+      </button>
+      <button id="tab-timer" onclick="switchTab('timer')" class="tab-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></svg>
+        Timer
+      </button>
+    </div>
+
+    <!-- ================== STOPWATCH SECTION ================== -->
+    <div id="view-stopwatch" class="view-container">
+      
+      <!-- Display -->
+      <div id="sw-bg" class="display-circle">
+        <div class="inner-border"></div>
+        
+        <div class="time-wrapper">
+          <div class="time-main">
+            <span id="sw-h-container" class="hidden"><span id="sw-h" class="unit">00</span><span class="separator">:</span></span>
+            <span id="sw-m" class="unit">00</span>
+            <span class="separator">:</span>
+            <span id="sw-s" class="unit">00</span>
+          </div>
+          <div class="time-ms">.<span id="sw-ms">00</span></div>
+        </div>
+        
+        <!-- Animated Dashed Ring -->
+        <svg class="ring-svg" viewBox="0 0 100 100">
+          <circle id="sw-ring" cx="50" cy="50" r="48" fill="none" stroke="var(--ring-stroke)" stroke-width="1" stroke-dasharray="4 4" style="transition: stroke 0.3s;"/>
+        </svg>
+      </div>
+
+      <!-- Controls -->
+      <div class="controls-row">
+        <button onclick="handleSwSecondary()" id="sw-btn-sec" class="btn-sec">
+          <svg id="sw-icon-reset" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          <svg id="sw-icon-flag" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></svg>
+        </button>
+        
+        <button onclick="toggleSw()" id="sw-btn-main" class="btn-main sw-play">
+          <svg id="sw-icon-play" width="32" height="32" viewBox="0 0 24 24" fill="currentColor" style="margin-left:4px;"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+          <svg id="sw-icon-pause" class="hidden" width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><rect x="14" y="4" width="4" height="16"/><rect x="6" y="4" width="4" height="16"/></svg>
+        </button>
+      </div>
+
+      <!-- Laps -->
+      <div class="laps-container">
+        <div id="sw-empty" class="empty-state">Ready to track</div>
+        <div id="sw-laps-list" style="display:flex; flex-direction:column; gap:0.5rem;"></div>
+      </div>
+    </div>
+
+    <!-- ================== TIMER SECTION ================== -->
+    <div id="view-timer" class="view-container hidden">
+      
+      <!-- Display & Ring -->
+      <div id="tm-bg" class="display-circle">
+        
+        <!-- Progress SVG -->
+        <svg id="tm-svg" class="ring-svg hidden" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="48" fill="none" stroke="var(--ring-stroke)" stroke-width="2" style="transition: stroke 0.3s;"/>
+          <circle id="tm-ring-progress" class="ring-progress" cx="50" cy="50" r="48" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-dasharray="301.59" stroke-dashoffset="0" />
+        </svg>
+
+        <!-- 1. Ringing State -->
+        <div id="tm-ringing" class="hidden time-wrapper" style="color: var(--red-main);">
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="anim-shake" style="margin: 0 auto 1rem;"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="M4 2C2.8 3.7 2 5.7 2 8"/><path d="M22 8c0-2.3-.8-4.3-2-6"/></svg>
+          <div style="font-size: 1.5rem; font-weight: bold; letter-spacing: 0.1em; text-transform: uppercase;">Time's Up</div>
+        </div>
+
+        <!-- 2. Setup Mode State -->
+        <div id="tm-setup" class="input-group">
+          <input id="inp-h" type="number" value="00" min="0" max="99" class="time-input"/>
+          <span style="color: var(--text-muted);">:</span>
+          <input id="inp-m" type="number" value="05" min="0" max="59" class="time-input"/>
+          <span style="color: var(--text-muted);">:</span>
+          <input id="inp-s" type="number" value="00" min="0" max="59" class="time-input"/>
+        </div>
+
+        <!-- 3. Active Countdown State -->
+        <div id="tm-active" class="hidden time-wrapper">
+          <div id="tm-text" class="time-main">
+            <span id="tm-h-container" class="hidden"><span id="tm-h" class="unit">00</span><span class="separator" style="color:var(--text-muted);">:</span></span>
+            <span id="tm-m" class="unit">00</span>
+            <span class="separator" style="color:var(--text-muted);">:</span>
+            <span id="tm-s" class="unit">00</span>
+          </div>
+          <div class="time-ms time-ms-gray">.<span id="tm-ms">00</span></div>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="controls-row" id="tm-controls-container">
+        
+        <!-- Standard controls -->
+        <div id="tm-standard-controls" style="display:flex; gap:1.5rem; width:100%; justify-content:center;">
+          <button onclick="resetTm()" id="tm-btn-stop" class="btn-sec" disabled>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>
+          </button>
+          <button onclick="toggleTm()" id="tm-btn-main" class="btn-main tm-play">
+            <svg id="tm-icon-play" width="32" height="32" viewBox="0 0 24 24" fill="currentColor" style="margin-left:4px;"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+            <svg id="tm-icon-pause" class="hidden" width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><rect x="14" y="4" width="4" height="16"/><rect x="6" y="4" width="4" height="16"/></svg>
+          </button>
+        </div>
+        
+        <!-- Alarm dismiss control -->
+        <button onclick="dismissAlarm()" id="tm-btn-dismiss" class="hidden btn-dismiss">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          Stop Alarm
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+    let currentMode = 'stopwatch'; // Keep track of active tab
+
+    // --- Fullscreen Logic ---
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(err => {
+          console.log(`Error attempting to enable fullscreen: ${err.message}`);
+        });
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen();
+        }
+      }
+    }
+
+    document.addEventListener('fullscreenchange', () => {
+      const overlay = document.getElementById('fullscreen-overlay');
+      if (document.fullscreenElement) {
+        overlay.classList.remove('hidden');
+        document.getElementById('icon-fs-enter').classList.add('hidden');
+        document.getElementById('icon-fs-exit').classList.remove('hidden');
+        // Initial update for fullscreen text
+        if (currentMode === 'stopwatch') {
+           updateFullscreenText(formatTime(swTime));
+        } else {
+           const displayMs = (!tmRunning && tmLeft === 0 && !tmRinging) ? getTimerMs() : tmLeft;
+           updateFullscreenText(formatTime(displayMs));
+        }
+      } else {
+        overlay.classList.add('hidden');
+        document.getElementById('icon-fs-enter').classList.remove('hidden');
+        document.getElementById('icon-fs-exit').classList.add('hidden');
+      }
+    });
+
+    // Exit fullscreen if overlay is clicked
+    document.getElementById('fullscreen-overlay').addEventListener('click', toggleFullscreen);
+
+    function updateFullscreenText(f) {
+      const el = document.getElementById('fullscreen-time');
+      if (!el) return;
+      if (f.h) {
+        el.textContent = `${f.h}:${f.m}:${f.s}`;
+      } else {
+        // Formats as m:ss or mm:ss matching the simplified look
+        el.textContent = `${parseInt(f.m, 10)}:${f.s}`;
+      }
+    }
+
+
+    // --- Theme Toggle Logic ---
+    function toggleTheme() {
+      const root = document.documentElement;
+      root.classList.toggle('light-mode');
+      
+      const isLight = root.classList.contains('light-mode');
+      
+      document.getElementById('icon-sun').classList.toggle('hidden', isLight);
+      document.getElementById('icon-moon').classList.toggle('hidden', !isLight);
+      localStorage.setItem('protimer-theme', isLight ? 'light' : 'dark');
+    }
+
+    // --- On Load Check Theme ---
+    document.addEventListener("DOMContentLoaded", () => {
+      const savedTheme = localStorage.getItem('protimer-theme');
+      if (savedTheme === 'light') {
+        document.documentElement.classList.add('light-mode');
+        document.getElementById('icon-sun').classList.add('hidden');
+        document.getElementById('icon-moon').classList.remove('hidden');
+      }
+    });
+
+    // --- Utility Function ---
+    function formatTime(timeInMs) {
+      const h = Math.floor(timeInMs / 3600000);
+      const m = Math.floor((timeInMs % 3600000) / 60000);
+      const s = Math.floor((timeInMs % 60000) / 1000);
+      const ms = Math.floor((timeInMs % 1000) / 10);
+      return {
+        h: h > 0 ? h.toString().padStart(2, '0') : null,
+        m: m.toString().padStart(2, '0'),
+        s: s.toString().padStart(2, '0'),
+        ms: ms.toString().padStart(2, '0'),
+      };
+    }
+
+    // --- Tab Switching ---
+    function switchTab(tab) {
+      currentMode = tab;
+      const swBtn = document.getElementById('tab-stopwatch');
+      const tmBtn = document.getElementById('tab-timer');
+      const swView = document.getElementById('view-stopwatch');
+      const tmView = document.getElementById('view-timer');
+
+      if (tab === 'stopwatch') {
+        swBtn.classList.add('active');
+        tmBtn.classList.remove('active');
+        swView.classList.remove('hidden');
+        tmView.classList.add('hidden');
+        if (document.fullscreenElement) updateFullscreenText(formatTime(swTime));
+      } else {
+        tmBtn.classList.add('active');
+        swBtn.classList.remove('active');
+        tmView.classList.remove('hidden');
+        swView.classList.add('hidden');
+        if (document.fullscreenElement) {
+           const displayMs = (!tmRunning && tmLeft === 0 && !tmRinging) ? getTimerMs() : tmLeft;
+           updateFullscreenText(formatTime(displayMs));
+        }
+      }
+    }
+
+    // ==========================================
+    // STOPWATCH LOGIC
+    // ==========================================
+    let swTime = 0, swRunning = false, swStartTime = 0, swAccumulated = 0;
+    let swInterval = null;
+    let laps = [];
+
+    function updateSwUI(time) {
+      const f = formatTime(time);
+      document.getElementById('sw-h-container').classList.toggle('hidden', !f.h);
+      if (f.h) document.getElementById('sw-h').textContent = f.h;
+      document.getElementById('sw-m').textContent = f.m;
+      document.getElementById('sw-s').textContent = f.s;
+      document.getElementById('sw-ms').textContent = f.ms;
+      
+      // Update fullscreen text if active
+      if (currentMode === 'stopwatch') updateFullscreenText(f);
+    }
+
+    function toggleSw() {
+      const mainBtn = document.getElementById('sw-btn-main');
+      const bg = document.getElementById('sw-bg');
+      const ring = document.getElementById('sw-ring');
+
+      if (!swRunning) {
+        swStartTime = Date.now() - swAccumulated;
+        swInterval = setInterval(() => {
+          swTime = Date.now() - swStartTime;
+          swAccumulated = swTime;
+          updateSwUI(swTime);
+        }, 10);
+        swRunning = true;
+        
+        mainBtn.className = 'btn-main sw-pause';
+        bg.className = 'display-circle sw-running';
+        ring.setAttribute('stroke', 'rgba(59, 130, 246, 0.5)');
+        ring.classList.add('anim-spin');
+        
+        document.getElementById('sw-icon-play').classList.add('hidden');
+        document.getElementById('sw-icon-pause').classList.remove('hidden');
+        document.getElementById('sw-icon-reset').classList.add('hidden');
+        document.getElementById('sw-icon-flag').classList.remove('hidden');
+        document.getElementById('sw-empty').classList.add('hidden');
+
+      } else {
+        clearInterval(swInterval);
+        swRunning = false;
+        
+        mainBtn.className = 'btn-main sw-play';
+        bg.className = 'display-circle';
+        ring.setAttribute('stroke', 'var(--ring-stroke)');
+        ring.classList.remove('anim-spin');
+        
+        document.getElementById('sw-icon-pause').classList.add('hidden');
+        document.getElementById('sw-icon-play').classList.remove('hidden');
+        document.getElementById('sw-icon-flag').classList.add('hidden');
+        document.getElementById('sw-icon-reset').classList.remove('hidden');
+      }
+    }
+
+    function handleSwSecondary() {
+      if (swRunning) {
+        const lapTime = swTime - (laps[0]?.time || 0);
+        laps.unshift({ time: swTime, lapTime });
+        renderLaps();
+      } else {
+        clearInterval(swInterval);
+        swTime = 0;
+        swAccumulated = 0;
+        laps = [];
+        updateSwUI(0);
+        renderLaps();
+        document.getElementById('sw-empty').classList.remove('hidden');
+      }
+    }
+
+    function renderLaps() {
+      const container = document.getElementById('sw-laps-list');
+      container.innerHTML = '';
+      laps.forEach((lap, idx) => {
+        const lapNum = (laps.length - idx).toString().padStart(2, '0');
+        const lFmt = formatTime(lap.lapTime);
+        const tFmt = formatTime(lap.time);
+        
+        container.innerHTML += `
+          <div class="lap-item">
+            <span class="lap-num">#${lapNum}</span>
+            <span class="lap-time">
+              ${lFmt.m}:${lFmt.s}.<span style="font-size:0.875rem">${lFmt.ms}</span>
+            </span>
+            <span class="lap-total">
+              ${tFmt.m}:${tFmt.s}.<span style="font-size:0.75rem; color:var(--text-muted)">${tFmt.ms}</span>
+            </span>
+          </div>
+        `;
+      });
+    }
+
+    // ==========================================
+    // TIMER LOGIC
+    // ==========================================
+    let tmTarget = 0, tmLeft = 0, tmRunning = false, tmRinging = false, tmEndTime = 0;
+    let tmInterval = null;
+    const CIRCUMFERENCE = 301.59; 
+
+    ['inp-h', 'inp-m', 'inp-s'].forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener('input', e => {
+        if (e.target.value.length > 2) e.target.value = e.target.value.slice(-2);
+        // Force update of full screen setup if they change values
+        if (currentMode === 'timer' && !tmRunning && tmLeft === 0 && !tmRinging) {
+           updateFullscreenText(formatTime(getTimerMs()));
+        }
+      });
+      el.addEventListener('blur', e => {
+        e.target.value = (e.target.value || '0').padStart(2, '0');
+      });
+    });
+
+    function getTimerMs() {
+      const h = parseInt(document.getElementById('inp-h').value) || 0;
+      const m = parseInt(document.getElementById('inp-m').value) || 0;
+      const s = parseInt(document.getElementById('inp-s').value) || 0;
+      return (h * 3600 + m * 60 + s) * 1000;
+    }
+
+    function updateTmUI() {
+      const isSetup = !tmRunning && tmLeft === 0 && !tmRinging;
+      
+      const setupDiv = document.getElementById('tm-setup');
+      const activeDiv = document.getElementById('tm-active');
+      const ringDiv = document.getElementById('tm-ringing');
+      const svgRing = document.getElementById('tm-svg');
+      const mainBtn = document.getElementById('tm-btn-main');
+      const stopBtn = document.getElementById('tm-btn-stop');
+      const stdControls = document.getElementById('tm-standard-controls');
+      const dismissBtn = document.getElementById('tm-btn-dismiss');
+      const bg = document.getElementById('tm-bg');
+      const fsOverlay = document.getElementById('fullscreen-overlay');
+      const fsTime = document.getElementById('fullscreen-time');
+
+      setupDiv.classList.toggle('hidden', !isSetup);
+      activeDiv.classList.toggle('hidden', isSetup || tmRinging);
+      ringDiv.classList.toggle('hidden', !tmRinging);
+      svgRing.classList.toggle('hidden', isSetup || tmRinging);
+
+      if (tmRinging) {
+        bg.className = 'display-circle tm-ringing';
+        stdControls.classList.add('hidden');
+        dismissBtn.classList.remove('hidden');
+        fsOverlay.style.backgroundColor = '#7f1d1d'; // Turn full-screen bg dark red
+        fsTime.classList.add('anim-shake');
+      } else {
+        bg.className = 'display-circle';
+        stdControls.classList.remove('hidden');
+        dismissBtn.classList.add('hidden');
+        fsOverlay.style.backgroundColor = '#000000';
+        fsTime.classList.remove('anim-shake');
+      }
+
+      let displayMs = tmLeft;
+      if (isSetup) displayMs = getTimerMs();
+      if (tmRinging) displayMs = 0;
+      const f = formatTime(displayMs);
+      
+      if (currentMode === 'timer') updateFullscreenText(f);
+
+      if (!isSetup && !tmRinging) {
+        document.getElementById('tm-h-container').classList.toggle('hidden', !f.h);
+        if (f.h) document.getElementById('tm-h').textContent = f.h;
+        document.getElementById('tm-m').textContent = f.m;
+        document.getElementById('tm-s').textContent = f.s;
+        document.getElementById('tm-ms').textContent = f.ms;
+
+        const progress = tmTarget > 0 ? ((tmTarget - tmLeft) / tmTarget) * 100 : 0;
+        const offset = CIRCUMFERENCE - (progress / 100) * CIRCUMFERENCE;
+        const progressRing = document.getElementById('tm-ring-progress');
+        const textContainer = document.getElementById('tm-text');
+        
+        progressRing.style.strokeDashoffset = offset;
+        
+        if (tmLeft < 10000) {
+          progressRing.setAttribute('stroke', '#ef4444');
+          textContainer.classList.add('tm-color-red');
+          fsTime.style.color = '#ef4444'; // turn text red in fullscreen too
+        } else {
+          progressRing.setAttribute('stroke', '#10b981');
+          textContainer.classList.remove('tm-color-red');
+          fsTime.style.color = 'white';
+        }
+      } else if (isSetup || tmRinging) {
+         fsTime.style.color = 'white';
+      }
+
+      stopBtn.disabled = isSetup;
+
+      if (tmRunning) {
+        mainBtn.className = 'btn-main tm-pause';
+        document.getElementById('tm-icon-play').classList.add('hidden');
+        document.getElementById('tm-icon-pause').classList.remove('hidden');
+      } else {
+        mainBtn.className = 'btn-main tm-play';
+        document.getElementById('tm-icon-pause').classList.add('hidden');
+        document.getElementById('tm-icon-play').classList.remove('hidden');
+      }
+    }
+
+    function toggleTm() {
+      if (!tmRunning && tmLeft === 0 && !tmRinging) {
+        const ms = getTimerMs();
+        if (ms <= 0) return;
+        tmTarget = ms;
+        tmLeft = ms;
+      }
+
+      if (tmLeft > 0 && !tmRunning) {
+        tmEndTime = Date.now() + tmLeft;
+        tmRunning = true;
+        tmRinging = false;
+        
+        tmInterval = setInterval(() => {
+          const remain = tmEndTime - Date.now();
+          if (remain <= 0) {
+            clearInterval(tmInterval);
+            tmLeft = 0;
+            tmRunning = false;
+            tmRinging = true;
+          } else {
+            tmLeft = remain;
+          }
+          updateTmUI();
+        }, 10);
+      } else if (tmRunning) {
+        clearInterval(tmInterval);
+        tmRunning = false;
+      }
+      updateTmUI();
+    }
+
+    function resetTm() {
+      clearInterval(tmInterval);
+      tmRunning = false;
+      tmRinging = false;
+      tmLeft = 0;
+      tmTarget = 0;
+      updateTmUI();
+    }
+
+    function dismissAlarm() {
+      tmRinging = false;
+      resetTm();
+    }
+
+    // Initialize UI
+    updateSwUI(0);
+    updateTmUI();
+  </script>
+</body>
+</html>
